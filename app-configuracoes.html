@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Configurações — Fintech</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/fin.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let tab = 0;
+    let twoFA = true;
+    let notif = { email: true, push: true, transactions: true, marketing: false };
+    let limits = { pixDay: 5000, cardDay: 3000, withdrawDay: 2000 };
+
+    window.onTabChange = function (i) { tab = i; window.renderPage(); };
+
+    const inputCls = 'focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3.5 text-sm text-body';
+
+    function profileTab() {
+      const t = UI.t;
+      const user = Auth.getUser() || {};
+      const initials = (user.name || '').split(' ').slice(0, 2).map((w) => (w[0] || '').toUpperCase()).join('');
+      return '<form id="profile-form" class="max-w-lg space-y-4">' +
+        '<div class="flex items-center gap-4"><span class="flex h-16 w-16 items-center justify-center rounded-full bg-brand-500 text-xl font-bold text-white">' + initials + '</span><button type="button" class="rounded-lg border border-themed px-4 py-2 text-sm text-body">' + t('settings.profile.changePhoto') + '</button></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.profile.name') + '</label><input name="name" value="' + (user.name || '') + '" class="' + inputCls + '"/></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.profile.email') + '</label><input name="email" type="email" value="' + (user.email || '') + '" class="' + inputCls + '"/></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.profile.document') + '</label><input value="' + (user.document || '') + '" disabled class="' + inputCls + ' opacity-60"/></div>' +
+        '<button type="submit" class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">' + t('settings.profile.save') + '</button></form>';
+    }
+
+    function securityTab() {
+      const t = UI.t, icon = UI.icon;
+      return '<div class="max-w-lg space-y-6">' +
+        '<div class="surface-card flex items-center justify-between rounded-xl border p-4"><div class="flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon('shield-check', { size: 20 }) + '</span><div><p class="text-sm font-medium text-heading">' + t('settings.security.twoFA') + '</p><p class="text-xs text-muted">' + t('settings.security.twoFADesc') + '</p></div></div>' + UI.switchToggle(twoFA, 'id="twofa-toggle"') + '</div>' +
+        '<form id="password-form" class="space-y-4"><div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.security.current') + '</label><input type="password" class="' + inputCls + '"/></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('settings.security.new') + '</label><input type="password" class="' + inputCls + '"/></div>' +
+        '<button type="submit" class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">' + t('settings.security.update') + '</button></form></div>';
+    }
+
+    function notifTab() {
+      const t = UI.t;
+      const rows = ['email', 'push', 'transactions', 'marketing'].map((k) =>
+        '<div class="surface-card flex items-center justify-between rounded-xl border p-4"><div><p class="text-sm font-medium text-heading">' + t('settings.notifications.' + k) + '</p><p class="text-xs text-muted">' + t('settings.notifications.' + k + 'Desc') + '</p></div>' + UI.switchToggle(notif[k], 'data-notif="' + k + '"') + '</div>'
+      ).join('');
+      return '<div class="max-w-lg space-y-3">' + rows + '</div>';
+    }
+
+    function limitsTab() {
+      const t = UI.t;
+      const rows = ['pixDay', 'cardDay', 'withdrawDay'].map((k) =>
+        '<div><div class="mb-1.5 flex items-center justify-between"><label class="text-sm font-medium text-heading">' + t('settings.limits.' + k) + '</label><span class="text-sm font-semibold tabular-nums text-brand-600">R$ ' + limits[k].toLocaleString('pt-BR') + '</span></div><input type="range" min="0" max="10000" step="500" value="' + limits[k] + '" data-limit="' + k + '" class="w-full"/></div>'
+      ).join('');
+      return '<div class="max-w-lg space-y-5">' + rows + '<button type="button" id="save-limits" class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">' + t('common.save') + '</button></div>';
+    }
+
+    window.renderPage = function () {
+      const t = UI.t;
+      const tabsHtml = UI.tabs([
+        { label: t('settings.tabs.profile'), icon: 'user', content: profileTab() },
+        { label: t('settings.tabs.security'), icon: 'shield', content: securityTab() },
+        { label: t('settings.tabs.notifications'), icon: 'bell', content: notifTab() },
+        { label: t('settings.tabs.limits'), icon: 'sliders', content: limitsTab() },
+      ], tab);
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('settings.title'), subtitle: t('settings.subtitle'), crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('settings.title') }] }) +
+        '<div class="surface-card rounded-2xl border p-5 shadow-theme-sm md:p-6">' + tabsHtml + '</div>';
+
+      wire();
+    };
+
+    function wire() {
+      const t = UI.t;
+      const pf = document.getElementById('profile-form');
+      if (pf) pf.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(pf);
+        Auth.updateProfile({ name: fd.get('name'), email: fd.get('email') });
+        UI.notify(t('settings.profile.saved'), 'success');
+        Layout.updateTopbar();
+      });
+      const tf = document.getElementById('twofa-toggle');
+      if (tf) tf.addEventListener('click', () => { twoFA = !twoFA; UI.notify(t('settings.saved'), 'success'); window.renderPage(); });
+      const pwf = document.getElementById('password-form');
+      if (pwf) pwf.addEventListener('submit', (e) => { e.preventDefault(); UI.notify(t('settings.security.passwordUpdated'), 'success'); });
+      document.querySelectorAll('[data-notif]').forEach((b) => b.addEventListener('click', () => {
+        const k = b.getAttribute('data-notif');
+        notif[k] = !notif[k];
+        UI.notify(t('settings.saved'), 'success');
+        window.renderPage();
+      }));
+      document.querySelectorAll('[data-limit]').forEach((r) => r.addEventListener('input', (e) => {
+        const k = e.target.getAttribute('data-limit');
+        limits[k] = Number(e.target.value);
+        const label = e.target.parentElement.querySelector('span');
+        if (label) label.textContent = 'R$ ' + limits[k].toLocaleString('pt-BR');
+      }));
+      const sl = document.getElementById('save-limits');
+      if (sl) sl.addEventListener('click', () => UI.notify(t('settings.saved'), 'success'));
+    }
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

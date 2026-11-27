@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Transações — Fintech</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/fin.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const PAGE_SIZE = 10;
+    let filters = Object.assign({}, Query.EMPTY_TX_FILTERS);
+    let page = 1;
+
+    window.onPageChange = function (delta) {
+      page += delta;
+      window.renderPage();
+    };
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const st = Bank.get();
+      const filtered = Query.sortByDateDesc(Query.filterTransactions(st.transactions, filters));
+      const pageCount = Query.pageCount(filtered.length, PAGE_SIZE);
+      if (page > pageCount) page = pageCount;
+      const rows = Query.paginate(filtered, page, PAGE_SIZE);
+      const hasFilters = JSON.stringify(filters) !== JSON.stringify(Query.EMPTY_TX_FILTERS);
+
+      const selectCls = 'h-10 rounded-lg border border-themed bg-transparent px-3 text-sm text-body focus-ring';
+      const opt = (val, label, sel) => '<option value="' + val + '"' + (sel ? ' selected' : '') + '>' + label + '</option>';
+
+      const accountOpts = opt('', t('tx.filters.allAccounts'), !filters.accountId) + st.accounts.map((a) => opt(a.id, a.name, filters.accountId === a.id)).join('');
+      const catOpts = opt('', t('tx.filters.allCategories'), !filters.category) + Data.CATEGORIES.map((c) => opt(c, t('tx.categories.' + c), filters.category === c)).join('');
+      const methodOpts = opt('', t('tx.filters.allMethods'), !filters.method) + Data.METHODS.map((m) => opt(m, t('tx.methods.' + m), filters.method === m)).join('');
+      const statusOpts = opt('', t('tx.filters.allStatuses'), !filters.status) + Data.STATUSES.map((s) => opt(s, t('tx.statuses.' + s), filters.status === s)).join('');
+      const periodOpts = opt('all', t('tx.filters.allPeriods'), filters.period === 'all') + opt('7d', t('tx.filters.last7'), filters.period === '7d') + opt('30d', t('tx.filters.last30'), filters.period === '30d') + opt('90d', t('tx.filters.last90'), filters.period === '90d');
+
+      const filterBar =
+        '<div class="surface-card rounded-2xl border p-4"><div class="flex flex-col gap-3 lg:flex-row lg:items-center">' +
+        '<div class="relative flex-1"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">' + icon('search', { size: 16 }) + '</span><input id="f-query" value="' + filters.query + '" placeholder="' + t('tx.searchPlaceholder') + '" class="focus-ring h-10 w-full rounded-lg border border-themed bg-transparent pl-9 pr-3 text-sm text-body"/></div>' +
+        '<div class="flex flex-wrap items-center gap-2">' +
+        '<select id="f-period" class="' + selectCls + '">' + periodOpts + '</select>' +
+        '<select id="f-account" class="' + selectCls + '">' + accountOpts + '</select>' +
+        '<select id="f-category" class="' + selectCls + '">' + catOpts + '</select>' +
+        '<select id="f-method" class="' + selectCls + '">' + methodOpts + '</select>' +
+        '<select id="f-status" class="' + selectCls + '">' + statusOpts + '</select>' +
+        (hasFilters ? '<button type="button" id="f-clear" class="flex h-10 items-center gap-1.5 rounded-lg border border-themed px-3 text-sm text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + icon('x', { size: 15 }) + ' ' + t('tx.filters.clear') + '</button>' : '') +
+        '<button type="button" id="f-export" class="flex h-10 items-center gap-1.5 rounded-lg border border-themed px-3 text-sm text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + icon('download', { size: 15 }) + ' ' + t('tx.export') + '</button>' +
+        '</div></div></div>';
+
+      let content;
+      if (filtered.length === 0) {
+        content = '<div class="surface-card rounded-2xl border">' + UI.emptyState({ icon: 'repeat', title: t('tx.emptyTitle'), description: t('tx.emptyDesc') }) + '</div>';
+      } else {
+        const bodyRows = rows.map((tx) => {
+          const methodPill = '<span class="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium uppercase text-gray-600 dark:bg-gray-800 dark:text-gray-300">' + t('tx.methods.' + tx.method) + '</span>';
+          return '<tr data-tx="' + tx.id + '" class="cursor-pointer border-b border-themed last:border-0 hover:bg-gray-50 dark:hover:bg-white/5">' +
+            '<td class="px-5 py-3"><div class="flex items-center gap-3">' + UI.categoryIcon(tx.category, 16) + '<div><p class="font-medium text-heading">' + tx.description + '</p><p class="text-xs text-muted">' + tx.counterparty + '</p></div></div></td>' +
+            '<td class="px-5 py-3 text-muted">' + t('tx.categories.' + tx.category) + '</td>' +
+            '<td class="px-5 py-3">' + methodPill + '</td>' +
+            '<td class="px-5 py-3 text-muted">' + UI.fmtDate(tx.date) + '</td>' +
+            '<td class="px-5 py-3">' + UI.statusPill(tx.status) + '</td>' +
+            '<td class="px-5 py-3">' + UI.amountText(tx.amount, tx.currency) + '</td></tr>';
+        }).join('');
+        const head = ['description', 'category', 'method', 'date', 'status', 'amount'].map((c) => '<th class="px-5 py-3 font-medium text-muted">' + t('tx.columns.' + c) + '</th>').join('');
+        content = '<div class="surface-card overflow-hidden rounded-2xl border"><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="border-b border-themed">' + head + '</tr></thead><tbody>' + bodyRows + '</tbody></table></div>' + UI.pagination(page, pageCount) + '</div>';
+      }
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('tx.title'), subtitle: t('tx.subtitle'), crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('tx.title') }] }) +
+        '<div class="space-y-4">' + filterBar + content + '</div>' +
+        UI.drawer('tx-drawer', { title: t('tx.detail.title') });
+
+      wireFilters();
+      document.querySelectorAll('[data-tx]').forEach((r) => r.addEventListener('click', () => openDetail(r.getAttribute('data-tx'))));
+    };
+
+    function wireFilters() {
+      const set = (patch) => { filters = Object.assign({}, filters, patch); page = 1; window.renderPage(); };
+      const q = document.getElementById('f-query');
+      if (q) q.addEventListener('input', (e) => {
+        filters.query = e.target.value; page = 1; window.renderPage();
+        const el = document.getElementById('f-query');
+        if (el) { el.focus(); const v = el.value; el.setSelectionRange(v.length, v.length); }
+      });
+      const bind = (id, key) => { const el = document.getElementById(id); if (el) el.addEventListener('change', (e) => set({ [key]: e.target.value })); };
+      bind('f-period', 'period'); bind('f-account', 'accountId'); bind('f-category', 'category'); bind('f-method', 'method'); bind('f-status', 'status');
+      const clear = document.getElementById('f-clear');
+      if (clear) clear.addEventListener('click', () => { filters = Object.assign({}, Query.EMPTY_TX_FILTERS); page = 1; window.renderPage(); });
+      const exp = document.getElementById('f-export');
+      if (exp) exp.addEventListener('click', () => UI.notify(UI.t('tx.exported'), 'success'));
+    }
+
+    function openDetail(id) {
+      const t = UI.t;
+      const tx = Bank.get().transactions.find((x) => x.id === id);
+      if (!tx) return;
+      const acc = Bank.get().accounts.find((a) => a.id === tx.accountId);
+      const row = (label, value) => '<div class="flex items-center justify-between gap-4"><dt class="text-muted">' + label + '</dt><dd class="text-right font-medium text-body">' + value + '</dd></div>';
+      const amountColor = tx.amount > 0 ? 'text-success-600 dark:text-success-500' : 'text-error-600 dark:text-error-500';
+      const fullBody =
+        '<div class="space-y-6"><div class="flex flex-col items-center text-center">' + UI.categoryIcon(tx.category, 24) +
+        '<p class="mt-3 text-lg font-semibold text-heading">' + tx.description + '</p>' +
+        '<p class="mt-1 text-2xl font-bold tabular-nums ' + amountColor + '">' + Format.formatSigned(tx.amount, tx.currency, UI.lang()) + '</p>' +
+        '<div class="mt-2">' + UI.statusPill(tx.status) + '</div></div>' +
+        '<dl class="space-y-3 rounded-xl border border-themed p-4 text-sm">' +
+        row(t('tx.detail.counterparty'), tx.counterparty) +
+        row(t('tx.columns.category'), t('tx.categories.' + tx.category)) +
+        row(t('tx.columns.method'), t('tx.methods.' + tx.method)) +
+        row(t('tx.detail.account'), (acc && acc.name) || '—') +
+        row(t('tx.columns.date'), UI.fmtDateTime(tx.date)) +
+        row(t('tx.detail.id'), tx.id) +
+        row(t('tx.detail.amount'), UI.fmt(Math.abs(tx.amount))) +
+        '</dl></div>';
+      document.getElementById('tx-drawer').querySelector('[data-drawer-body]').innerHTML = fullBody;
+      UI.openDrawer('tx-drawer');
+    }
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

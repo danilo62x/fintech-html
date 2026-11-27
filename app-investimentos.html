@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Investimentos &amp; Cripto — Fintech</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/fin.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let tab = 0;
+    let donutChart = null;
+    let trade = null; // { kind:'buy', assetId } | { kind:'sell', holdingId }
+
+    window.onTabChange = function (i) {
+      tab = i;
+      window.renderPage();
+    };
+
+    function portfolioTab() {
+      const t = UI.t, icon = UI.icon;
+      const inv = Invest.get();
+      const holdings = inv.holdings;
+      const stats = Query.portfolioStats(holdings);
+
+      const head = '<tr class="border-b border-themed text-muted"><th class="px-5 py-3 font-medium">' + t('invest.holdings.asset') + '</th><th class="px-5 py-3 font-medium">' + t('invest.holdings.qty') + '</th><th class="hidden px-5 py-3 font-medium sm:table-cell">' + t('invest.holdings.price') + '</th><th class="px-5 py-3 font-medium">' + t('invest.holdings.value') + '</th><th class="px-5 py-3 font-medium">' + t('invest.holdings.pnl') + '</th><th class="px-5 py-3 text-right font-medium">' + t('invest.market.action') + '</th></tr>';
+      const rows = holdings.map((h) => {
+        const pnl = Query.holdingPnlPercent(h);
+        const hIcon = h.assetClass === 'crypto' ? 'bitcoin' : h.assetClass === 'fund' ? 'pie-chart' : 'bar-chart';
+        return '<tr class="border-b border-themed last:border-0 hover:bg-gray-50 dark:hover:bg-white/5">' +
+          '<td class="px-5 py-3"><div class="flex items-center gap-3"><span class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-brand-600 dark:bg-brand-500/15">' + icon(hIcon, { size: 16 }) + '</span><div><p class="font-semibold text-heading">' + h.symbol + '</p><p class="text-xs text-muted">' + h.name + '</p></div></div></td>' +
+          '<td class="px-5 py-3 tabular-nums text-body">' + h.quantity + '</td>' +
+          '<td class="hidden px-5 py-3 tabular-nums text-body sm:table-cell">' + UI.fmt(h.price) + '</td>' +
+          '<td class="px-5 py-3 font-medium tabular-nums text-heading">' + UI.fmt(Query.holdingValue(h)) + '</td>' +
+          '<td class="px-5 py-3 font-medium tabular-nums ' + Format.deltaColor(pnl) + '">' + Format.formatPercent(pnl, UI.lang()) + '</td>' +
+          '<td class="px-5 py-3 text-right"><button type="button" data-sell="' + h.id + '" class="rounded-lg border border-themed px-3 py-1.5 text-xs font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + t('invest.sell') + '</button></td></tr>';
+      }).join('');
+
+      return '<div class="space-y-6"><div class="grid gap-6 lg:grid-cols-[1fr_1.4fr]">' +
+        '<div class="surface-card rounded-2xl border p-5 shadow-theme-sm"><h3 class="text-sm font-semibold text-heading">' + t('invest.portfolio.allocation') + '</h3><div class="mt-3" id="chart-allocation"></div></div>' +
+        '<div class="surface-card overflow-hidden rounded-2xl border shadow-theme-sm"><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div></div>' +
+        '</div></div>';
+    }
+
+    function marketTab() {
+      const t = UI.t, icon = UI.icon;
+      const market = Invest.get().market;
+      const head = '<tr class="border-b border-themed text-muted"><th class="px-5 py-3 font-medium">' + t('invest.market.asset') + '</th><th class="px-5 py-3 font-medium">' + t('invest.market.price') + '</th><th class="px-5 py-3 font-medium">' + t('invest.market.change') + '</th><th class="hidden px-5 py-3 font-medium md:table-cell">' + t('invest.market.cap') + '</th><th class="hidden px-5 py-3 font-medium sm:table-cell">' + t('invest.market.last24h') + '</th><th class="px-5 py-3 font-medium text-right">' + t('invest.market.action') + '</th></tr>';
+      const rows = market.map((a) =>
+        '<tr class="border-b border-themed last:border-0 hover:bg-gray-50 dark:hover:bg-white/5">' +
+        '<td class="px-5 py-3"><div class="flex items-center gap-3"><span class="flex h-9 w-9 items-center justify-center rounded-full bg-warning-50 text-warning-600 dark:bg-warning-500/15">' + icon('coins', { size: 16 }) + '</span><div><p class="font-semibold text-heading">' + a.symbol + '</p><p class="text-xs text-muted">' + a.name + '</p></div></div></td>' +
+        '<td class="px-5 py-3 font-medium tabular-nums text-heading">' + UI.fmt(a.price) + '</td>' +
+        '<td class="px-5 py-3 font-medium tabular-nums ' + Format.deltaColor(a.change24h) + '">' + Format.formatPercent(a.change24h, UI.lang()) + '</td>' +
+        '<td class="hidden px-5 py-3 tabular-nums text-muted md:table-cell">' + UI.fmtCompact(a.marketCap) + '</td>' +
+        '<td class="hidden px-5 py-3 sm:table-cell"><div data-spark="' + a.id + '" style="width:96px;height:36px"></div></td>' +
+        '<td class="px-5 py-3 text-right"><button type="button" data-buy="' + a.id + '" class="rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-brand-600">' + t('invest.buy') + '</button></td></tr>'
+      ).join('');
+      return '<div class="surface-card overflow-hidden rounded-2xl border"><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div></div>';
+    }
+
+    window.renderPage = function () {
+      const t = UI.t;
+      const inv = Invest.get();
+      const stats = Query.portfolioStats(inv.holdings);
+
+      const kpis = '<div class="mb-6 grid gap-4 sm:grid-cols-3">' +
+        UI.kpiCard({ title: t('invest.kpis.value'), value: UI.fmt(stats.value), icon: 'wallet', accent: 'brand' }) +
+        UI.kpiCard({ title: t('invest.kpis.invested'), value: UI.fmt(stats.cost), icon: 'coins', accent: 'info' }) +
+        UI.kpiCard({ title: t('invest.kpis.pnl'), value: UI.fmt(stats.pnl), icon: stats.pnl >= 0 ? 'trending-up' : 'trending-down', accent: stats.pnl >= 0 ? 'success' : 'error', trend: stats.pnl >= 0 ? 'up' : 'down', trendValue: Format.formatPercent(stats.pnlPercent, UI.lang()) }) +
+        '</div>';
+
+      const tabsHtml = UI.tabs([
+        { label: t('invest.tabs.portfolio'), icon: 'pie-chart', content: portfolioTab() },
+        { label: t('invest.tabs.market'), icon: 'bitcoin', content: marketTab() },
+      ], tab);
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('invest.title'), subtitle: t('invest.subtitle'), crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('invest.title') }] }) +
+        kpis + tabsHtml + UI.modal('trade-modal', {});
+
+      wire();
+      if (tab === 0) {
+        renderDonut();
+      } else {
+        if (donutChart) { donutChart.destroy(); donutChart = null; }
+        UI.renderSparklines();
+      }
+    };
+
+    function wire() {
+      document.querySelectorAll('[data-buy]').forEach((b) => b.addEventListener('click', () => openTrade({ kind: 'buy', assetId: b.getAttribute('data-buy') })));
+      document.querySelectorAll('[data-sell]').forEach((b) => b.addEventListener('click', () => openTrade({ kind: 'sell', holdingId: b.getAttribute('data-sell') })));
+    }
+
+    function renderDonut() {
+      if (typeof ApexCharts === 'undefined') return;
+      const el = document.getElementById('chart-allocation');
+      if (!el) return;
+      if (donutChart) { donutChart.destroy(); donutChart = null; }
+      const t = UI.t;
+      const inv = Invest.get();
+      const allocation = Query.portfolioAllocation(inv.holdings);
+      const total = Query.portfolioValue(inv.holdings);
+      const th = UI.chartTheme();
+      donutChart = new ApexCharts(el, Object.assign({}, th.common, {
+        chart: Object.assign({}, th.common.chart, { type: 'donut', height: 280 }),
+        series: allocation.map((a) => a.value),
+        labels: allocation.map((a) => a.label),
+        colors: Data.CAT_COLORS,
+        legend: { position: 'bottom' },
+        stroke: { width: 0 },
+        plotOptions: { pie: { donut: { size: '70%', labels: { show: true, total: { show: true, label: t('invest.portfolio.total'), formatter: () => UI.fmt(total) } } } } },
+        tooltip: Object.assign({}, th.common.tooltip, { y: { formatter: (v) => UI.fmt(v) } }),
+      }));
+      donutChart.render();
+    }
+
+    function openTrade(tr) {
+      const t = UI.t;
+      trade = tr;
+      const inv = Invest.get();
+      let title, body;
+      if (tr.kind === 'buy') {
+        const asset = inv.market.find((m) => m.id === tr.assetId);
+        title = t('invest.buyTitle', { symbol: asset.symbol });
+        body = '<div class="space-y-3"><p class="text-sm text-muted">' + t('invest.price') + ': ' + UI.fmt(asset.price) + '</p>' +
+          '<label class="block text-sm font-medium text-heading">' + t('invest.buyAmount') + '</label>' +
+          '<div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted">R$</span><input id="trade-input" type="number" min="0" placeholder="0,00" class="focus-ring h-12 w-full rounded-lg border border-themed bg-transparent pl-10 pr-3 text-lg font-semibold tabular-nums text-heading"/></div>' +
+          '<p id="trade-hint" class="text-xs text-muted"></p></div>';
+      } else {
+        const h = inv.holdings.find((x) => x.id === tr.holdingId);
+        title = t('invest.sellTitle', { symbol: h.symbol });
+        body = '<div class="space-y-3"><p class="text-sm text-muted">' + t('invest.available') + ': ' + h.quantity + ' ' + h.symbol + '</p>' +
+          '<label class="block text-sm font-medium text-heading">' + t('invest.sellQty') + '</label>' +
+          '<input id="trade-input" type="number" min="0" step="any" placeholder="0" class="focus-ring h-12 w-full rounded-lg border border-themed bg-transparent px-3 text-lg font-semibold tabular-nums text-heading"/>' +
+          '<p id="trade-hint" class="text-xs text-muted"></p></div>';
+      }
+      const footer = '<button type="button" data-modal-close class="rounded-lg border border-themed px-4 py-2 text-sm text-body">' + t('common.cancel') + '</button><button type="button" id="trade-confirm" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">' + t('common.confirm') + '</button>';
+
+      const modalEl = document.getElementById('trade-modal');
+      modalEl.querySelector('h2').textContent = title;
+      modalEl.querySelector('[data-modal-body]').innerHTML = body;
+      let foot = modalEl.querySelector('[data-modal-footer]');
+      if (!foot) {
+        foot = document.createElement('div');
+        foot.className = 'flex justify-end gap-3 border-t border-themed px-6 py-4';
+        foot.setAttribute('data-modal-footer', '');
+        modalEl.querySelector('.surface-card').appendChild(foot);
+      }
+      foot.innerHTML = footer;
+      UI.openModal('trade-modal');
+
+      const input = document.getElementById('trade-input');
+      const hint = document.getElementById('trade-hint');
+      input.addEventListener('input', () => {
+        const v = Number(input.value);
+        if (!(v > 0)) { hint.textContent = ''; return; }
+        if (tr.kind === 'buy') {
+          const asset = inv.market.find((m) => m.id === tr.assetId);
+          hint.textContent = '≈ ' + Format.formatCrypto(v / asset.price, asset.symbol, UI.lang());
+        } else {
+          const h = inv.holdings.find((x) => x.id === tr.holdingId);
+          hint.textContent = '≈ ' + UI.fmt(v * h.price);
+        }
+      });
+      document.getElementById('trade-confirm').addEventListener('click', submitTrade);
+    }
+
+    function submitTrade() {
+      const t = UI.t;
+      const val = Number(document.getElementById('trade-input').value);
+      if (!(val > 0)) { UI.notify(t('invest.invalidAmount'), 'error'); return; }
+      if (trade.kind === 'buy') {
+        const asset = Invest.get().market.find((m) => m.id === trade.assetId);
+        Invest.buy(trade.assetId, val);
+        UI.notify(t('invest.bought', { symbol: asset.symbol }), 'success');
+      } else {
+        const h = Invest.get().holdings.find((x) => x.id === trade.holdingId);
+        const ok = Invest.sell(trade.holdingId, val);
+        if (!ok) { UI.notify(t('invest.invalidQty'), 'error'); return; }
+        UI.notify(t('invest.sold', { symbol: h.symbol }), 'success');
+      }
+      UI.closeModal('trade-modal');
+      window.renderPage();
+    }
+
+    window.onThemeChange = function () { if (tab === 0) renderDonut(); else UI.renderSparklines(); };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

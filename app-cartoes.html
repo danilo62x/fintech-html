@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Cartões — Fintech</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/fin.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let activeId = null;
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const st = Bank.get();
+      const cards = st.cards;
+      if (!activeId || !cards.find((c) => c.id === activeId)) activeId = cards[0] && cards[0].id;
+      const active = cards.find((c) => c.id === activeId) || cards[0];
+      if (!active) { document.getElementById('page').innerHTML = ''; return; }
+
+      const cardTx = Query.sortByDateDesc(st.transactions.filter((tx) => tx.method === 'card' && tx.accountId === active.accountId)).slice(0, 8);
+
+      const cardList = cards.map((card) =>
+        '<button type="button" data-card="' + card.id + '" class="block w-full rounded-2xl transition ' + (card.id === activeId ? 'ring-2 ring-brand-500' : 'opacity-90 hover:opacity-100') + '">' + UI.creditCardVisual(card, true) + '</button>'
+      ).join('');
+
+      const kpiBoxes =
+        '<div class="surface-card rounded-2xl border p-5 shadow-theme-sm"><p class="text-sm text-muted">' + t('cards.invoice') + '</p><p class="mt-1 text-xl font-bold tabular-nums text-heading">' + UI.fmt(active.invoice) + '</p></div>' +
+        '<div class="surface-card rounded-2xl border p-5 shadow-theme-sm"><p class="text-sm text-muted">' + t('cards.limit') + '</p><p class="mt-1 text-xl font-bold tabular-nums text-heading">' + UI.fmt(active.limit) + '</p></div>' +
+        '<div class="surface-card rounded-2xl border p-5 shadow-theme-sm"><p class="text-sm text-muted">' + t('cards.available') + '</p><p class="mt-1 text-xl font-bold tabular-nums text-heading">' + UI.fmt(active.limit - active.invoice) + '</p></div>';
+
+      const lockBtn = '<button type="button" id="lock-btn" class="inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium transition ' + (active.status === 'active' ? 'border border-themed text-body hover:bg-gray-50 dark:hover:bg-gray-800' : 'bg-success-500 text-white hover:bg-success-600') + '">' + icon(active.status === 'active' ? 'lock' : 'check', { size: 16 }) + (active.status === 'active' ? t('cards.lock') : t('cards.unlock')) + '</button>';
+
+      const txList = cardTx.length === 0 ? '<p class="py-8 text-center text-sm text-muted">' + t('common.noResults') + '</p>' : cardTx.map((tx) => UI.transactionRow(tx)).join('');
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('cards.title'), subtitle: t('cards.subtitle'), crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('cards.title') }], action: '<button type="button" id="create-btn" class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('plus', { size: 16 }) + ' ' + t('cards.createVirtual') + '</button>' }) +
+        '<div class="grid gap-6 lg:grid-cols-[340px_1fr]">' +
+        '<div class="space-y-3">' + cardList + '</div>' +
+        '<div class="space-y-6"><div class="grid gap-4 sm:grid-cols-3">' + kpiBoxes + '</div>' +
+        '<div class="surface-card flex items-center justify-between rounded-2xl border p-5 shadow-theme-sm"><div><p class="text-sm font-medium text-heading">' + t('cards.status') + '</p><p class="text-xs text-muted">' + (active.status === 'active' ? t('cards.statusActive') : t('cards.statusLocked')) + '</p></div>' + lockBtn + '</div>' +
+        '<div class="surface-card rounded-2xl border p-5 shadow-theme-sm"><h3 class="text-sm font-semibold text-heading">' + t('cards.transactions') + '</h3><div class="mt-3 space-y-1">' + txList + '</div></div>' +
+        '</div></div>' +
+        UI.modal('create-modal', {});
+
+      document.querySelectorAll('[data-card]').forEach((b) => b.addEventListener('click', () => { activeId = b.getAttribute('data-card'); window.renderPage(); }));
+      document.getElementById('lock-btn').addEventListener('click', () => {
+        const wasActive = active.status === 'active';
+        Bank.toggleCardLock(active.id);
+        UI.notify(wasActive ? t('cards.lockedToast') : t('cards.unlockedToast'), 'success');
+        window.renderPage();
+      });
+      document.getElementById('create-btn').addEventListener('click', openCreate);
+    };
+
+    function openCreate() {
+      const t = UI.t;
+      const accounts = Bank.get().accounts.filter((a) => a.type !== 'crypto');
+      const options = accounts.map((a) => '<option value="' + a.id + '">' + a.name + '</option>').join('');
+      const body = '<label class="mb-1.5 block text-sm font-medium text-heading">' + t('cards.linkedAccount') + '</label><select id="create-account" class="focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body">' + options + '</select>';
+      const footer = '<button type="button" data-modal-close class="rounded-lg border border-themed px-4 py-2 text-sm text-body">' + t('common.cancel') + '</button><button type="button" id="create-confirm" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">' + t('common.confirm') + '</button>';
+      const modalEl = document.getElementById('create-modal');
+      modalEl.querySelector('h2').textContent = t('cards.createVirtual');
+      const subEl = modalEl.querySelector('h2').parentElement;
+      if (!subEl.querySelector('p')) subEl.insertAdjacentHTML('beforeend', '<p class="mt-0.5 text-sm text-muted">' + t('cards.createSubtitle') + '</p>');
+      modalEl.querySelector('[data-modal-body]').innerHTML = body;
+      let foot = modalEl.querySelector('[data-modal-footer]');
+      if (!foot) {
+        foot = document.createElement('div');
+        foot.className = 'flex justify-end gap-3 border-t border-themed px-6 py-4';
+        foot.setAttribute('data-modal-footer', '');
+        modalEl.querySelector('.surface-card').appendChild(foot);
+      }
+      foot.innerHTML = footer;
+      UI.openModal('create-modal');
+      document.getElementById('create-confirm').addEventListener('click', () => {
+        Bank.createVirtualCard(document.getElementById('create-account').value);
+        UI.closeModal('create-modal');
+        UI.notify(t('cards.created'), 'success');
+        window.renderPage();
+      });
+    }
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

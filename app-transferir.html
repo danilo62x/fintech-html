@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Transferir &amp; Pagar — Fintech</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/fin.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let password = '';
+    const TYPES = [
+      { id: 'pix', icon: 'pix' },
+      { id: 'ted', icon: 'bank' },
+      { id: 'boleto', icon: 'file-invoice' },
+      { id: 'crypto', icon: 'bitcoin' },
+    ];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const st = Bank.get();
+      const draft = st.draft;
+      const accounts = st.accounts;
+      const beneficiaries = st.beneficiaries;
+      const fromAccount = accounts.find((a) => a.id === draft.fromAccountId);
+      const beneficiary = beneficiaries.find((b) => b.id === draft.beneficiaryId);
+      const receipt = st.transactions.find((tx) => tx.id === st.lastReceiptId);
+
+      const header = UI.pageHeader({ title: t('transfer.title'), subtitle: t('transfer.subtitle'), crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('transfer.title') }] });
+
+      // ---- receipt view ----
+      if (receipt) {
+        const row = (label, value, strong) => '<div class="flex items-center justify-between gap-4"><dt class="text-muted">' + label + '</dt><dd class="text-right ' + (strong ? 'text-base font-bold text-heading' : 'font-medium text-body') + '">' + value + '</dd></div>';
+        document.getElementById('page').innerHTML = header +
+          '<div class="surface-card mx-auto max-w-lg rounded-2xl border p-8 text-center shadow-theme-sm">' +
+          '<span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success-50 text-success-600 dark:bg-success-500/15">' + icon('check-circle', { size: 32 }) + '</span>' +
+          '<h3 class="mt-5 text-xl font-bold text-heading">' + t('transfer.receipt.title') + '</h3><p class="mt-1 text-sm text-muted">' + t('transfer.receipt.subtitle') + '</p>' +
+          '<dl class="mt-6 space-y-3 rounded-xl border border-dashed border-themed p-5 text-left text-sm">' +
+          row(t('transfer.receipt.amount'), UI.fmt(Math.abs(receipt.amount)), true) +
+          row(t('transfer.receipt.to'), receipt.counterparty) +
+          row(t('transfer.receipt.method'), t('tx.methods.' + receipt.method)) +
+          row(t('transfer.receipt.date'), UI.fmtDateTime(receipt.date)) +
+          row(t('transfer.receipt.id'), receipt.id) +
+          '</dl>' +
+          '<button type="button" id="new-transfer" class="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('plus', { size: 16 }) + ' ' + t('transfer.receipt.new') + '</button></div>';
+        document.getElementById('new-transfer').addEventListener('click', () => { Bank.resetDraft(); password = ''; window.renderPage(); });
+        return;
+      }
+
+      const steps = [t('transfer.steps.type'), t('transfer.steps.destination'), t('transfer.steps.amount'), t('transfer.steps.review')];
+      let stepBody = '';
+
+      if (draft.step === 0) {
+        const cards = TYPES.map((tp) => {
+          const active = draft.type === tp.id;
+          return '<button type="button" data-type="' + tp.id + '" class="flex flex-col items-center gap-2 rounded-xl border p-4 transition ' + (active ? 'border-brand-500 bg-brand-50 dark:bg-brand-500/10' : 'border-themed hover:border-brand-300') + '"><span class="flex h-11 w-11 items-center justify-center rounded-full ' + (active ? 'bg-brand-500 text-white' : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300') + '">' + icon(tp.icon, { size: 20 }) + '</span><span class="text-sm font-medium ' + (active ? 'text-brand-600 dark:text-brand-400' : 'text-body') + '">' + t('transfer.types.' + tp.id) + '</span></button>';
+        }).join('');
+        stepBody = '<div><h3 class="mb-4 text-base font-semibold text-heading">' + t('transfer.steps.type') + '</h3><div class="grid grid-cols-2 gap-3 sm:grid-cols-4">' + cards + '</div></div>';
+      } else if (draft.step === 1) {
+        const list = beneficiaries.filter((b) => (draft.type === 'crypto' ? b.kind === 'crypto' : b.kind !== 'crypto')).map((b) => {
+          const active = draft.beneficiaryId === b.id;
+          const bIcon = b.kind === 'crypto' ? 'bitcoin' : b.kind === 'pix' ? 'pix' : 'bank';
+          return '<button type="button" data-ben="' + b.id + '" class="flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ' + (active ? 'border-brand-500 bg-brand-50 dark:bg-brand-500/10' : 'border-themed hover:border-brand-300') + '"><span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-600 dark:bg-brand-500/15">' + icon(bIcon, { size: 18 }) + '</span><div class="min-w-0 flex-1"><p class="truncate text-sm font-medium text-heading">' + b.name + '</p><p class="truncate text-xs text-muted">' + b.bank + ' · ' + b.key + '</p></div>' + (active ? icon('check', { size: 18, className: 'text-brand-500' }) : '') + '</button>';
+        }).join('');
+        const ph = draft.type === 'crypto' ? t('transfer.destination.walletPlaceholder') : t('transfer.destination.keyPlaceholder');
+        stepBody = '<div><h3 class="mb-4 text-base font-semibold text-heading">' + t('transfer.steps.destination') + '</h3><div class="space-y-2">' + list + '</div><div class="mt-4"><label class="mb-1.5 block text-sm font-medium text-heading">' + t('transfer.destination.manual') + '</label><input id="manual-key" value="' + (draft.manualKey || '') + '" placeholder="' + ph + '" class="focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body"/></div></div>';
+      } else if (draft.step === 2) {
+        const opts = accounts.filter((a) => a.type !== 'crypto').map((a) => '<option value="' + a.id + '"' + (a.id === draft.fromAccountId ? ' selected' : '') + '>' + a.name + ' — ' + Format.formatCurrency(a.balance, UI.lang(), a.currency === 'USD' ? 'USD' : 'BRL') + '</option>').join('');
+        const insufficient = fromAccount && draft.amount > fromAccount.balance ? '<p class="mt-1 text-xs text-error-500">' + t('transfer.amount.insufficient') + '</p>' : '';
+        stepBody = '<div><h3 class="mb-4 text-base font-semibold text-heading">' + t('transfer.steps.amount') + '</h3><div class="space-y-4">' +
+          '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('transfer.amount.from') + '</label><select id="from-account" class="focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body">' + opts + '</select></div>' +
+          '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('transfer.amount.value') + '</label><div class="relative"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted">R$</span><input id="amount" type="number" min="0" step="0.01" value="' + (draft.amount || '') + '" placeholder="0,00" class="focus-ring h-12 w-full rounded-lg border border-themed bg-transparent pl-10 pr-3 text-lg font-semibold tabular-nums text-heading"/></div>' + insufficient + '</div>' +
+          '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('transfer.amount.description') + '</label><input id="description" value="' + (draft.description || '') + '" placeholder="' + t('transfer.amount.descriptionPlaceholder') + '" class="focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body"/></div>' +
+          '</div></div>';
+      } else {
+        const row = (label, value, strong) => '<div class="flex items-center justify-between gap-4"><dt class="text-muted">' + label + '</dt><dd class="text-right ' + (strong ? 'text-base font-bold text-heading' : 'font-medium text-body') + '">' + value + '</dd></div>';
+        stepBody = '<div><h3 class="mb-4 text-base font-semibold text-heading">' + t('transfer.steps.review') + '</h3><dl class="space-y-3 rounded-xl border border-themed p-5 text-sm">' +
+          row(t('transfer.review.type'), t('transfer.types.' + draft.type)) +
+          row(t('transfer.review.to'), (beneficiary && beneficiary.name) || draft.manualKey || '—') +
+          row(t('transfer.review.from'), (fromAccount && fromAccount.name) || '—') +
+          row(t('transfer.review.amount'), UI.fmt(draft.amount), true) +
+          (draft.description ? row(t('transfer.review.description'), draft.description) : '') +
+          '</dl><div class="mt-4"><label class="mb-1.5 block text-sm font-medium text-heading">' + t('transfer.review.password') + '</label><input id="tx-password" type="password" value="' + password + '" placeholder="••••••" class="focus-ring h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body"/><p class="mt-1 text-xs text-muted">' + t('transfer.review.passwordHint') + '</p></div></div>';
+      }
+
+      const canNext = (function () {
+        if (draft.step === 0) return draft.type !== null;
+        if (draft.step === 1) return Boolean(draft.beneficiaryId || (draft.manualKey && draft.manualKey.trim()));
+        if (draft.step === 2) return draft.amount > 0 && !!fromAccount && draft.amount <= fromAccount.balance;
+        return true;
+      })();
+
+      const nav = '<div class="mt-6 flex items-center justify-between border-t border-themed pt-5">' +
+        '<button type="button" id="back-btn" ' + (draft.step === 0 ? 'disabled' : '') + ' class="flex h-11 items-center gap-1.5 rounded-lg border border-themed px-4 text-sm font-medium text-body transition hover:bg-gray-50 disabled:opacity-40 dark:hover:bg-gray-800">' + icon('chevron-left', { size: 16 }) + ' ' + t('common.back') + '</button>' +
+        (draft.step < 3
+          ? '<button type="button" id="next-btn" ' + (canNext ? '' : 'disabled') + ' class="flex h-11 items-center gap-1.5 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600 disabled:opacity-40">' + t('common.next') + ' ' + icon('chevron-right', { size: 16 }) + '</button>'
+          : '<button type="button" id="confirm-btn" class="flex h-11 items-center gap-1.5 rounded-lg bg-success-500 px-5 text-sm font-medium text-white transition hover:bg-success-600">' + icon('check', { size: 16 }) + ' ' + t('transfer.review.confirm') + '</button>') +
+        '</div>';
+
+      document.getElementById('page').innerHTML = header +
+        '<div class="surface-card mx-auto max-w-2xl rounded-2xl border p-6 shadow-theme-sm md:p-8">' + UI.stepIndicator(steps, draft.step) + '<div class="mt-8 min-h-[260px]">' + stepBody + '</div>' + nav + '</div>';
+
+      wire();
+    };
+
+    function wire() {
+      const t = UI.t;
+      const draft = Bank.get().draft;
+
+      document.querySelectorAll('[data-type]').forEach((b) => b.addEventListener('click', () => {
+        const id = b.getAttribute('data-type');
+        Bank.setDraft({ type: id, beneficiaryId: null, manualKey: '', asset: id === 'crypto' ? 'BTC' : null });
+        window.renderPage();
+      }));
+      document.querySelectorAll('[data-ben]').forEach((b) => b.addEventListener('click', () => {
+        Bank.setDraft({ beneficiaryId: b.getAttribute('data-ben'), manualKey: '' });
+        window.renderPage();
+      }));
+      const mk = document.getElementById('manual-key');
+      if (mk) mk.addEventListener('input', (e) => Bank.setDraft({ manualKey: e.target.value, beneficiaryId: null }));
+      const fa = document.getElementById('from-account');
+      if (fa) fa.addEventListener('change', (e) => Bank.setDraft({ fromAccountId: e.target.value }));
+      const amt = document.getElementById('amount');
+      if (amt) amt.addEventListener('input', (e) => { Bank.setDraft({ amount: Number(e.target.value) }); refreshNav(); });
+      const desc = document.getElementById('description');
+      if (desc) desc.addEventListener('input', (e) => Bank.setDraft({ description: e.target.value }));
+      const pw = document.getElementById('tx-password');
+      if (pw) pw.addEventListener('input', (e) => { password = e.target.value; });
+
+      const back = document.getElementById('back-btn');
+      if (back) back.addEventListener('click', () => { Bank.setDraft({ step: Math.max(draft.step - 1, 0) }); window.renderPage(); });
+      const next = document.getElementById('next-btn');
+      if (next) next.addEventListener('click', () => { Bank.setDraft({ step: Math.min(Bank.get().draft.step + 1, 3) }); window.renderPage(); });
+      const confirm = document.getElementById('confirm-btn');
+      if (confirm) confirm.addEventListener('click', () => {
+        if (!password) { UI.notify(t('transfer.review.passwordRequired'), 'error'); return; }
+        const tx = Bank.confirmTransfer();
+        if (tx) { password = ''; UI.notify(t('transfer.review.success'), 'success'); window.renderPage(); }
+        else UI.notify(t('transfer.review.failed'), 'error');
+      });
+    }
+
+    // Re-enable next button live when amount changes without full re-render.
+    function refreshNav() {
+      const draft = Bank.get().draft;
+      const fromAccount = Bank.get().accounts.find((a) => a.id === draft.fromAccountId);
+      const next = document.getElementById('next-btn');
+      if (!next) return;
+      const ok = draft.amount > 0 && !!fromAccount && draft.amount <= fromAccount.balance;
+      next.disabled = !ok;
+    }
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

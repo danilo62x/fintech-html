@@ -1,0 +1,500 @@
+{
+  "brand": "Nimbus Bank",
+  "common": {
+    "search": "Search",
+    "noResults": "No results found",
+    "previous": "Previous",
+    "next": "Next",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "confirm": "Confirm",
+    "loading": "Loading...",
+    "theme": "Theme",
+    "language": "Language",
+    "back": "Back",
+    "viewAll": "View all",
+    "showing": "Showing {{from}}–{{to}} of {{total}}"
+  },
+  "nav": {
+    "features": "Features",
+    "pricing": "Pricing",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Log in",
+    "getStarted": "Open account",
+    "dashboard": "My account"
+  },
+  "landing": {
+    "hero": {
+      "badge": "New: buy and sell crypto without leaving the app",
+      "title": "Your digital bank with account, card and crypto in one app",
+      "subtitle": "Fee-free account, instant transfers, no-annual-fee card and a built-in crypto wallet. All with full bank-grade security.",
+      "ctaPrimary": "Open free account",
+      "ctaSecondary": "See features",
+      "noCard": "No maintenance fee • Open in minutes",
+      "cardLabel": "Total balance"
+    },
+    "stats": {
+      "clients": { "value": "+5M", "label": "Active clients" },
+      "volume": { "value": "$16B", "label": "Moved per year" },
+      "rating": { "value": "4.9", "label": "App store rating" },
+      "uptime": { "value": "99.99%", "label": "Uptime" }
+    },
+    "features": {
+      "title": "Everything your money needs",
+      "subtitle": "From everyday banking to investing, in one experience.",
+      "items": {
+        "account": { "title": "Digital account", "desc": "Fee-free checking and savings, instant transfers and automatic yield." },
+        "card": { "title": "No-fee card", "desc": "Physical and virtual cards, limit control and instant freeze." },
+        "pix": { "title": "Instant payments", "desc": "Send and receive in seconds, 24/7, with QR codes and keys." },
+        "crypto": { "title": "Crypto wallet", "desc": "Buy, sell and hold Bitcoin, Ethereum and more right in the app." },
+        "invest": { "title": "Investments", "desc": "Stocks, funds and crypto with real-time portfolio tracking." },
+        "security": { "title": "Full security", "desc": "Biometrics, 2FA, encryption and fraud protection." },
+        "mobile": { "title": "100% in-app", "desc": "Open your account, transfer and invest from your phone, no queues." },
+        "global": { "title": "Global account", "desc": "USD balance and spending abroad with transparent FX." },
+        "pay": { "title": "Payments", "desc": "Pay bills, top up and manage accounts in a few taps." }
+      }
+    },
+    "plans": {
+      "title": "A plan for every moment",
+      "subtitle": "Start free and upgrade when you need."
+    },
+    "testimonials": {
+      "title": "Loved by our customers",
+      "t1": { "quote": "I moved everything to Nimbus. Instant transfers and a no-fee card changed my routine.", "author": "Camila R., designer" },
+      "t2": { "quote": "Buying crypto in the same app where I get paid is simply perfect.", "author": "Diego M., developer" },
+      "t3": { "quote": "Card limits and freezing from the app give me real peace of mind.", "author": "Patricia L., doctor" }
+    },
+    "cta": {
+      "title": "Ready to open your account?",
+      "subtitle": "Join millions of people already managing money with Nimbus Bank.",
+      "button": "Open free account"
+    },
+    "footer": {
+      "tagline": "Digital bank with account, card, instant payments and crypto — all in one place.",
+      "legal": "Nimbus Bank Inc. — Payment institution. Reg. 00.000.000/0001-00.",
+      "rights": "All rights reserved.",
+      "privacy": "Privacy",
+      "docs": "Documentation",
+      "help": "Help"
+    }
+  },
+  "features": {
+    "title": "Nimbus Bank features",
+    "subtitle": "Account, card, payments, crypto and investing in one integrated experience."
+  },
+  "pricing": {
+    "title": "Plans & fees",
+    "subtitle": "No fine print. Pick the plan that fits you.",
+    "popular": "Most popular",
+    "choose": "Choose plan",
+    "faqTitle": "Frequently asked questions",
+    "plans": {
+      "free": {
+        "name": "Free", "tagline": "For everyday use", "price": "$0", "period": "per month",
+        "f1": "Fee-free digital account", "f2": "Unlimited transfers", "f3": "Virtual card"
+      },
+      "plus": {
+        "name": "Plus", "tagline": "More limits and cashback", "price": "$5", "period": "per month",
+        "f1": "Everything in Free", "f2": "No-fee physical card", "f3": "1% cashback", "f4": "Crypto wallet", "f5": "Higher limits"
+      },
+      "black": {
+        "name": "Black", "tagline": "Premium experience", "price": "$12", "period": "per month",
+        "f1": "Everything in Plus", "f2": "2% cashback", "f3": "Airport VIP lounges", "f4": "Global USD account", "f5": "Fee-free investing", "f6": "Dedicated manager", "f7": "Travel insurance"
+      }
+    },
+    "faq": {
+      "q1": { "q": "Is there a maintenance fee?", "a": "No. The digital account is free and transfers are unlimited on every plan." },
+      "q2": { "q": "How does the crypto wallet work?", "a": "Buy, sell and hold crypto right in the app, with the balance integrated into your account." },
+      "q3": { "q": "Does the card have an annual fee?", "a": "The virtual card is free. The physical card is free starting on the Plus plan." },
+      "q4": { "q": "Is my money safe?", "a": "Yes. We use encryption, biometrics and 2FA, plus 24/7 anti-fraud monitoring." }
+    }
+  },
+  "about": {
+    "title": "About Nimbus Bank",
+    "subtitle": "Democratizing access to modern, simple and fair financial services.",
+    "body1": "We were born to simplify people's relationship with money. We bring account, card, payments, crypto and investing into a single experience, with no hidden fees.",
+    "body2": "Today, millions of customers trust Nimbus for their day-to-day and their future. Our mission is to keep delivering financial technology that fits in your pocket.",
+    "stats": {
+      "founded": { "value": "2018", "label": "Founded" },
+      "clients": { "value": "+5M", "label": "Customers" },
+      "volume": { "value": "$16B", "label": "Moved" },
+      "team": { "value": "1,200", "label": "Team members" }
+    },
+    "values": {
+      "trust": { "title": "Trust", "desc": "Transparency and security in every transaction." },
+      "speed": { "title": "Speed", "desc": "Everything in seconds, no queues, no paperwork." },
+      "care": { "title": "Care", "desc": "Products designed for your financial wellbeing." }
+    }
+  },
+  "contact": {
+    "title": "Get in touch",
+    "subtitle": "Got questions? Our team replies within 24h.",
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "subject": "Subject",
+      "message": "Message",
+      "send": "Send message",
+      "sending": "Sending...",
+      "success": "Message sent! We'll get back to you soon.",
+      "errors": {
+        "name": "Enter your name",
+        "email": "Invalid email",
+        "subject": "Enter a subject",
+        "message": "Message too short"
+      }
+    },
+    "info": {
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "addressValue": "1 Market St — San Francisco, CA"
+    }
+  },
+  "auth": {
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Sign in to access your account.",
+    "registerTitle": "Open your account",
+    "registerSubtitle": "Takes less than 5 minutes. No fees.",
+    "forgotTitle": "Reset password",
+    "forgotSubtitle": "We'll send a reset link to your email.",
+    "name": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "remember": "Remember me",
+    "forgot": "Forgot password?",
+    "loginCta": "Sign in",
+    "registerCta": "Open account",
+    "forgotCta": "Send link",
+    "loggingIn": "Signing in...",
+    "registering": "Creating...",
+    "sending": "Sending...",
+    "loginSuccess": "Signed in successfully!",
+    "registerSuccess": "Account created! Welcome to Nimbus Bank.",
+    "forgotSuccess": "Link sent! Check your email.",
+    "loginError": "Invalid credentials. Please try again.",
+    "noAccount": "No account?",
+    "hasAccount": "Already have an account?",
+    "backToLogin": "Back to login",
+    "demoTitle": "Demo account",
+    "demoHint": "Any email/password works.",
+    "agree": "I agree to the Terms and Privacy Policy",
+    "errors": {
+      "agree": "You must accept the terms"
+    }
+  },
+  "appNav": {
+    "main": "Main",
+    "money": "Money",
+    "preferences": "Preferences",
+    "dashboard": "Home",
+    "accounts": "Accounts",
+    "cards": "Cards",
+    "transactions": "Transactions",
+    "transfer": "Transfer",
+    "invest": "Investments",
+    "settings": "Settings",
+    "logout": "Log out",
+    "searchPlaceholder": "Search transactions, contacts...",
+    "collapse": "Collapse",
+    "notifications": "Notifications",
+    "toggleBalance": "Hide balances",
+    "proTitle": "Your portfolio",
+    "proDesc": "Track your investments",
+    "viewInvest": "View portfolio"
+  },
+  "notifications": {
+    "received": "Transfer received from {{name}}",
+    "cardCharge": "Card purchase: {{name}}",
+    "priceAlert": "Price alert: {{name}}"
+  },
+  "dashboard": {
+    "title": "Home",
+    "welcome": "Hi, {{name}} 👋",
+    "totalBalance": "Total balance",
+    "thisMonth": "this month",
+    "quickActions": "Quick actions",
+    "accounts": "Your accounts",
+    "netWorth": "Net worth over time",
+    "spending": "Spending by category",
+    "recent": "Recent transactions",
+    "market": "Crypto market",
+    "kpis": {
+      "income": "Income this month",
+      "expense": "Spending this month"
+    },
+    "actions": {
+      "transfer": "Transfer",
+      "pay": "Pay",
+      "deposit": "Deposit",
+      "invest": "Invest"
+    },
+    "periods": {
+      "week": "Week",
+      "month": "Month",
+      "year": "Year"
+    }
+  },
+  "accounts": {
+    "title": "Accounts & Wallet",
+    "subtitle": "Manage your accounts, balances and movements.",
+    "deposit": "Deposit",
+    "withdraw": "Withdraw",
+    "depositTitle": "Deposit",
+    "withdrawTitle": "Withdraw",
+    "amount": "Amount",
+    "currentBalance": "Current balance",
+    "statement": "Recent statement",
+    "deposited": "Deposit completed!",
+    "withdrawn": "Withdrawal completed!",
+    "insufficient": "Insufficient balance for withdrawal.",
+    "invalidAmount": "Enter a valid amount.",
+    "depositDesc": "Account deposit",
+    "withdrawDesc": "Account withdrawal",
+    "types": {
+      "checking": "Checking account",
+      "savings": "Savings",
+      "crypto": "Crypto wallet"
+    }
+  },
+  "cards": {
+    "title": "Cards",
+    "subtitle": "Manage your physical and virtual cards.",
+    "createVirtual": "Create virtual card",
+    "createSubtitle": "Virtual cards are ideal for online purchases.",
+    "created": "Virtual card created!",
+    "linkedAccount": "Linked account",
+    "invoice": "Current statement",
+    "limit": "Total limit",
+    "available": "Available limit",
+    "status": "Card status",
+    "statusActive": "Card active and ready to use",
+    "statusLocked": "Card locked",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "locked": "Locked",
+    "lockedToast": "Card locked",
+    "unlockedToast": "Card unlocked",
+    "transactions": "Card purchases",
+    "holder": "Holder",
+    "expiry": "Expires",
+    "kinds": {
+      "physical": "Physical",
+      "virtual": "Virtual"
+    }
+  },
+  "tx": {
+    "title": "Transactions",
+    "subtitle": "Your full account movement history.",
+    "searchPlaceholder": "Search by description or counterparty...",
+    "export": "Export",
+    "exported": "Statement exported (mock)",
+    "emptyTitle": "No transactions",
+    "emptyDesc": "Adjust the filters to see more results.",
+    "columns": {
+      "description": "Description",
+      "category": "Category",
+      "method": "Method",
+      "date": "Date",
+      "status": "Status",
+      "amount": "Amount"
+    },
+    "categories": {
+      "income": "Income",
+      "transfer": "Transfer",
+      "food": "Food",
+      "shopping": "Shopping",
+      "transport": "Transport",
+      "housing": "Housing",
+      "health": "Health",
+      "leisure": "Leisure",
+      "investment": "Investment",
+      "crypto": "Crypto",
+      "bills": "Bills"
+    },
+    "methods": {
+      "pix": "Instant",
+      "ted": "Wire",
+      "boleto": "Slip",
+      "card": "Card",
+      "crypto": "Crypto"
+    },
+    "statuses": {
+      "completed": "Completed",
+      "pending": "Pending",
+      "failed": "Failed"
+    },
+    "filters": {
+      "allPeriods": "All time",
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "last90": "Last 90 days",
+      "allAccounts": "All accounts",
+      "allCategories": "All categories",
+      "allMethods": "All methods",
+      "allStatuses": "All statuses",
+      "clear": "Clear"
+    },
+    "detail": {
+      "title": "Transaction detail",
+      "counterparty": "Counterparty",
+      "account": "Account",
+      "id": "ID",
+      "amount": "Amount"
+    }
+  },
+  "transfer": {
+    "title": "Transfer & Pay",
+    "subtitle": "Send instant transfers, wires, pay slips or move crypto.",
+    "steps": {
+      "type": "Type",
+      "destination": "Destination",
+      "amount": "Amount",
+      "review": "Review"
+    },
+    "types": {
+      "pix": "Instant",
+      "ted": "Wire",
+      "boleto": "Slip",
+      "crypto": "Crypto"
+    },
+    "destination": {
+      "manual": "Or enter manually",
+      "keyPlaceholder": "Key, account number or slip code",
+      "walletPlaceholder": "Wallet address"
+    },
+    "amount": {
+      "from": "From which account",
+      "value": "Amount",
+      "description": "Description (optional)",
+      "descriptionPlaceholder": "e.g. rent, gift...",
+      "insufficient": "Insufficient balance in this account."
+    },
+    "review": {
+      "type": "Type",
+      "to": "To",
+      "from": "From",
+      "amount": "Amount",
+      "description": "Description",
+      "password": "Transaction password",
+      "passwordHint": "Use any value to confirm (mock).",
+      "passwordRequired": "Enter the password to confirm.",
+      "confirm": "Confirm transfer",
+      "success": "Transfer completed successfully!",
+      "failed": "Could not complete the transfer."
+    },
+    "receipt": {
+      "title": "Receipt",
+      "subtitle": "Your transfer is complete.",
+      "amount": "Amount",
+      "to": "To",
+      "method": "Method",
+      "date": "Date",
+      "id": "Reference",
+      "new": "New transfer"
+    }
+  },
+  "invest": {
+    "title": "Investments & Crypto",
+    "subtitle": "Track your portfolio and the market in real time.",
+    "buy": "Buy",
+    "sell": "Sell",
+    "price": "Price",
+    "available": "Available",
+    "buyTitle": "Buy {{symbol}}",
+    "sellTitle": "Sell {{symbol}}",
+    "buyAmount": "How much to invest",
+    "sellQty": "Quantity to sell",
+    "bought": "{{symbol}} purchase completed!",
+    "sold": "{{symbol}} sale completed!",
+    "invalidAmount": "Enter a valid amount.",
+    "invalidQty": "Invalid quantity.",
+    "kpis": {
+      "value": "Portfolio value",
+      "invested": "Total invested",
+      "pnl": "Return"
+    },
+    "tabs": {
+      "portfolio": "Portfolio",
+      "market": "Market"
+    },
+    "portfolio": {
+      "allocation": "Allocation",
+      "total": "Total"
+    },
+    "holdings": {
+      "asset": "Asset",
+      "qty": "Qty",
+      "price": "Price",
+      "value": "Value",
+      "pnl": "Return"
+    },
+    "market": {
+      "asset": "Asset",
+      "price": "Price",
+      "change": "24h",
+      "cap": "Market cap",
+      "last24h": "Last 24h",
+      "action": "Action"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your profile, security and limits.",
+    "saved": "Preferences saved",
+    "tabs": {
+      "profile": "Profile",
+      "security": "Security",
+      "notifications": "Notifications",
+      "limits": "Limits"
+    },
+    "profile": {
+      "name": "Name",
+      "email": "Email",
+      "document": "Tax ID",
+      "changePhoto": "Change photo",
+      "save": "Save changes",
+      "saved": "Profile updated"
+    },
+    "security": {
+      "twoFA": "Two-factor authentication",
+      "twoFADesc": "Protect your account with an extra code.",
+      "current": "Current password",
+      "new": "New password",
+      "update": "Update password",
+      "passwordUpdated": "Password updated"
+    },
+    "notifications": {
+      "email": "Email notifications",
+      "emailDesc": "Summaries and alerts in your inbox.",
+      "push": "Push notifications",
+      "pushDesc": "Real-time alerts in the app.",
+      "transactions": "Transaction alerts",
+      "transactionsDesc": "Get notified on every account movement.",
+      "marketing": "News and offers",
+      "marketingDesc": "Receive promotions and bank news."
+    },
+    "limits": {
+      "pixDay": "Daily instant transfer limit",
+      "cardDay": "Daily card limit",
+      "withdrawDay": "Daily withdrawal limit"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The page you're looking for doesn't exist or has moved.",
+    "home": "Back home",
+    "dashboard": "Go to my account"
+  },
+  "cookie": {
+    "title": "We use cookies",
+    "desc": "We use cookies to improve your experience and analyze traffic.",
+    "policy": "Privacy Policy",
+    "accept": "Accept",
+    "decline": "Decline"
+  }
+}

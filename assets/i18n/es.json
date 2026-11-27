@@ -1,0 +1,500 @@
+{
+  "brand": "Nimbus Bank",
+  "common": {
+    "search": "Buscar",
+    "noResults": "No se encontraron resultados",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "close": "Cerrar",
+    "confirm": "Confirmar",
+    "loading": "Cargando...",
+    "theme": "Tema",
+    "language": "Idioma",
+    "back": "Volver",
+    "viewAll": "Ver todo",
+    "showing": "Mostrando {{from}}–{{to}} de {{total}}"
+  },
+  "nav": {
+    "features": "Funciones",
+    "pricing": "Planes",
+    "about": "Nosotros",
+    "contact": "Contacto",
+    "login": "Entrar",
+    "getStarted": "Abrir cuenta",
+    "dashboard": "Mi cuenta"
+  },
+  "landing": {
+    "hero": {
+      "badge": "Nuevo: compra y vende cripto sin salir de la app",
+      "title": "Tu banco digital con cuenta, tarjeta y cripto en una sola app",
+      "subtitle": "Cuenta sin comisiones, transferencias instantáneas, tarjeta sin anualidad y billetera cripto integrada. Todo con seguridad de banco.",
+      "ctaPrimary": "Abrir cuenta gratis",
+      "ctaSecondary": "Ver funciones",
+      "noCard": "Sin comisión de mantenimiento • Apertura en minutos",
+      "cardLabel": "Saldo total"
+    },
+    "stats": {
+      "clients": { "value": "+5M", "label": "Clientes activos" },
+      "volume": { "value": "$16B", "label": "Movidos al año" },
+      "rating": { "value": "4.9", "label": "Calificación en tiendas" },
+      "uptime": { "value": "99,99%", "label": "Disponibilidad" }
+    },
+    "features": {
+      "title": "Todo lo que tu dinero necesita",
+      "subtitle": "Del día a día a las inversiones, en una sola experiencia.",
+      "items": {
+        "account": { "title": "Cuenta digital", "desc": "Cuenta corriente y de ahorro sin comisiones, con transferencias y rendimiento." },
+        "card": { "title": "Tarjeta sin anualidad", "desc": "Tarjeta física y virtual, control de límite y bloqueo instantáneo." },
+        "pix": { "title": "Pagos instantáneos", "desc": "Envía y recibe al instante, 24/7, con códigos QR y claves." },
+        "crypto": { "title": "Billetera cripto", "desc": "Compra, vende y guarda Bitcoin, Ethereum y más en la app." },
+        "invest": { "title": "Inversiones", "desc": "Acciones, fondos y cripto con seguimiento de cartera en tiempo real." },
+        "security": { "title": "Seguridad total", "desc": "Biometría, 2FA, cifrado y protección antifraude." },
+        "mobile": { "title": "100% en la app", "desc": "Abre tu cuenta, transfiere e invierte desde el móvil, sin filas." },
+        "global": { "title": "Cuenta global", "desc": "Saldo en dólares y gastos en el exterior con cambio transparente." },
+        "pay": { "title": "Pagos", "desc": "Paga facturas, recarga y gestiona cuentas con pocos toques." }
+      }
+    },
+    "plans": {
+      "title": "Un plan para cada momento",
+      "subtitle": "Empieza gratis y mejora cuando lo necesites."
+    },
+    "testimonials": {
+      "title": "Recomendado por nuestros clientes",
+      "t1": { "quote": "Pasé todo a Nimbus. Las transferencias instantáneas y la tarjeta sin comisión cambiaron mi rutina.", "author": "Camila R., diseñadora" },
+      "t2": { "quote": "Comprar cripto en la misma app donde cobro mi sueldo es simplemente perfecto.", "author": "Diego M., desarrollador" },
+      "t3": { "quote": "Los límites y el bloqueo de la tarjeta desde la app me dan mucha tranquilidad.", "author": "Patricia L., médica" }
+    },
+    "cta": {
+      "title": "¿Listo para abrir tu cuenta?",
+      "subtitle": "Únete a millones de personas que ya gestionan su dinero con Nimbus Bank.",
+      "button": "Abrir cuenta gratis"
+    },
+    "footer": {
+      "tagline": "Banco digital con cuenta, tarjeta, pagos y cripto — todo en un solo lugar.",
+      "legal": "Nimbus Bank S.A. — Institución de pago. Reg. 00.000.000/0001-00.",
+      "rights": "Todos los derechos reservados.",
+      "privacy": "Privacidad",
+      "docs": "Documentación",
+      "help": "Ayuda"
+    }
+  },
+  "features": {
+    "title": "Funciones de Nimbus Bank",
+    "subtitle": "Cuenta, tarjeta, pagos, cripto e inversiones en una experiencia integrada."
+  },
+  "pricing": {
+    "title": "Planes y comisiones",
+    "subtitle": "Sin letra pequeña. Elige el plan ideal para ti.",
+    "popular": "Más popular",
+    "choose": "Elegir plan",
+    "faqTitle": "Preguntas frecuentes",
+    "plans": {
+      "free": {
+        "name": "Free", "tagline": "Para el día a día", "price": "$0", "period": "al mes",
+        "f1": "Cuenta digital sin comisión", "f2": "Transferencias ilimitadas", "f3": "Tarjeta virtual"
+      },
+      "plus": {
+        "name": "Plus", "tagline": "Más límites y cashback", "price": "$5", "period": "al mes",
+        "f1": "Todo lo de Free", "f2": "Tarjeta física sin anualidad", "f3": "Cashback del 1%", "f4": "Billetera cripto", "f5": "Límites más altos"
+      },
+      "black": {
+        "name": "Black", "tagline": "Experiencia premium", "price": "$12", "period": "al mes",
+        "f1": "Todo lo de Plus", "f2": "Cashback del 2%", "f3": "Salas VIP en aeropuertos", "f4": "Cuenta global en USD", "f5": "Inversiones sin comisión", "f6": "Gestor dedicado", "f7": "Seguro de viaje"
+      }
+    },
+    "faq": {
+      "q1": { "q": "¿Hay comisión de mantenimiento?", "a": "No. La cuenta digital es gratuita y las transferencias son ilimitadas en todos los planes." },
+      "q2": { "q": "¿Cómo funciona la billetera cripto?", "a": "Compra, vende y guarda cripto en la app, con el saldo integrado a tu cuenta." },
+      "q3": { "q": "¿La tarjeta tiene anualidad?", "a": "La tarjeta virtual es gratuita. La física es gratuita desde el plan Plus." },
+      "q4": { "q": "¿Mi dinero está seguro?", "a": "Sí. Usamos cifrado, biometría y 2FA, además de monitoreo antifraude 24/7." }
+    }
+  },
+  "about": {
+    "title": "Sobre Nimbus Bank",
+    "subtitle": "Democratizar el acceso a servicios financieros modernos, simples y justos.",
+    "body1": "Nacimos para simplificar la relación de las personas con el dinero. Reunimos cuenta, tarjeta, pagos, cripto e inversiones en una sola experiencia, sin comisiones ocultas.",
+    "body2": "Hoy somos millones de clientes que confían en Nimbus para el día a día y para el futuro. Nuestra misión es seguir entregando tecnología financiera que cabe en tu bolsillo.",
+    "stats": {
+      "founded": { "value": "2018", "label": "Fundación" },
+      "clients": { "value": "+5M", "label": "Clientes" },
+      "volume": { "value": "$16B", "label": "Movidos" },
+      "team": { "value": "1.200", "label": "Personas en el equipo" }
+    },
+    "values": {
+      "trust": { "title": "Confianza", "desc": "Transparencia y seguridad en cada transacción." },
+      "speed": { "title": "Agilidad", "desc": "Todo en segundos, sin filas y sin papeleo." },
+      "care": { "title": "Cuidado", "desc": "Productos pensados para tu bienestar financiero." }
+    }
+  },
+  "contact": {
+    "title": "Contáctanos",
+    "subtitle": "¿Tienes dudas? Nuestro equipo responde en menos de 24h.",
+    "form": {
+      "name": "Nombre",
+      "email": "Correo",
+      "subject": "Asunto",
+      "message": "Mensaje",
+      "send": "Enviar mensaje",
+      "sending": "Enviando...",
+      "success": "¡Mensaje enviado! Te responderemos pronto.",
+      "errors": {
+        "name": "Ingresa tu nombre",
+        "email": "Correo inválido",
+        "subject": "Ingresa un asunto",
+        "message": "Mensaje demasiado corto"
+      }
+    },
+    "info": {
+      "email": "Correo",
+      "phone": "Teléfono",
+      "address": "Dirección",
+      "addressValue": "Av. Insurgentes 1000 — Ciudad de México"
+    }
+  },
+  "auth": {
+    "loginTitle": "Bienvenido de vuelta",
+    "loginSubtitle": "Entra para acceder a tu cuenta.",
+    "registerTitle": "Abre tu cuenta",
+    "registerSubtitle": "Toma menos de 5 minutos. Sin comisiones.",
+    "forgotTitle": "Recuperar contraseña",
+    "forgotSubtitle": "Enviaremos un enlace de restablecimiento a tu correo.",
+    "name": "Nombre completo",
+    "email": "Correo",
+    "password": "Contraseña",
+    "remember": "Recordarme",
+    "forgot": "¿Olvidaste tu contraseña?",
+    "loginCta": "Entrar",
+    "registerCta": "Abrir cuenta",
+    "forgotCta": "Enviar enlace",
+    "loggingIn": "Entrando...",
+    "registering": "Creando...",
+    "sending": "Enviando...",
+    "loginSuccess": "¡Sesión iniciada con éxito!",
+    "registerSuccess": "¡Cuenta creada! Bienvenido a Nimbus Bank.",
+    "forgotSuccess": "¡Enlace enviado! Revisa tu correo.",
+    "loginError": "Credenciales inválidas. Inténtalo de nuevo.",
+    "noAccount": "¿No tienes cuenta?",
+    "hasAccount": "¿Ya tienes cuenta?",
+    "backToLogin": "Volver al inicio de sesión",
+    "demoTitle": "Cuenta demo",
+    "demoHint": "Cualquier correo/contraseña funciona.",
+    "agree": "Acepto los Términos y la Política de Privacidad",
+    "errors": {
+      "agree": "Debes aceptar los términos"
+    }
+  },
+  "appNav": {
+    "main": "Principal",
+    "money": "Dinero",
+    "preferences": "Preferencias",
+    "dashboard": "Inicio",
+    "accounts": "Cuentas",
+    "cards": "Tarjetas",
+    "transactions": "Transacciones",
+    "transfer": "Transferir",
+    "invest": "Inversiones",
+    "settings": "Ajustes",
+    "logout": "Salir",
+    "searchPlaceholder": "Buscar transacciones, contactos...",
+    "collapse": "Contraer",
+    "notifications": "Notificaciones",
+    "toggleBalance": "Ocultar saldos",
+    "proTitle": "Tu cartera",
+    "proDesc": "Sigue tus inversiones",
+    "viewInvest": "Ver cartera"
+  },
+  "notifications": {
+    "received": "Transferencia recibida de {{name}}",
+    "cardCharge": "Compra con tarjeta: {{name}}",
+    "priceAlert": "Alerta de precio: {{name}}"
+  },
+  "dashboard": {
+    "title": "Inicio",
+    "welcome": "Hola, {{name}} 👋",
+    "totalBalance": "Saldo total",
+    "thisMonth": "este mes",
+    "quickActions": "Acciones rápidas",
+    "accounts": "Tus cuentas",
+    "netWorth": "Evolución del patrimonio",
+    "spending": "Gastos por categoría",
+    "recent": "Transacciones recientes",
+    "market": "Mercado cripto",
+    "kpis": {
+      "income": "Ingresos del mes",
+      "expense": "Gastos del mes"
+    },
+    "actions": {
+      "transfer": "Transferir",
+      "pay": "Pagar",
+      "deposit": "Depositar",
+      "invest": "Invertir"
+    },
+    "periods": {
+      "week": "Semana",
+      "month": "Mes",
+      "year": "Año"
+    }
+  },
+  "accounts": {
+    "title": "Cuentas y Billetera",
+    "subtitle": "Gestiona tus cuentas, saldos y movimientos.",
+    "deposit": "Depositar",
+    "withdraw": "Retirar",
+    "depositTitle": "Depositar",
+    "withdrawTitle": "Retirar",
+    "amount": "Monto",
+    "currentBalance": "Saldo actual",
+    "statement": "Movimientos recientes",
+    "deposited": "¡Depósito realizado!",
+    "withdrawn": "¡Retiro realizado!",
+    "insufficient": "Saldo insuficiente para el retiro.",
+    "invalidAmount": "Ingresa un monto válido.",
+    "depositDesc": "Depósito en cuenta",
+    "withdrawDesc": "Retiro en cuenta",
+    "types": {
+      "checking": "Cuenta corriente",
+      "savings": "Ahorro",
+      "crypto": "Billetera cripto"
+    }
+  },
+  "cards": {
+    "title": "Tarjetas",
+    "subtitle": "Gestiona tus tarjetas físicas y virtuales.",
+    "createVirtual": "Crear tarjeta virtual",
+    "createSubtitle": "Las tarjetas virtuales son ideales para compras en línea.",
+    "created": "¡Tarjeta virtual creada!",
+    "linkedAccount": "Cuenta vinculada",
+    "invoice": "Factura actual",
+    "limit": "Límite total",
+    "available": "Límite disponible",
+    "status": "Estado de la tarjeta",
+    "statusActive": "Tarjeta activa y lista para usar",
+    "statusLocked": "Tarjeta bloqueada",
+    "lock": "Bloquear",
+    "unlock": "Desbloquear",
+    "locked": "Bloqueada",
+    "lockedToast": "Tarjeta bloqueada",
+    "unlockedToast": "Tarjeta desbloqueada",
+    "transactions": "Compras de la tarjeta",
+    "holder": "Titular",
+    "expiry": "Vence",
+    "kinds": {
+      "physical": "Física",
+      "virtual": "Virtual"
+    }
+  },
+  "tx": {
+    "title": "Transacciones",
+    "subtitle": "Todo el historial de movimientos de tu cuenta.",
+    "searchPlaceholder": "Buscar por descripción o contraparte...",
+    "export": "Exportar",
+    "exported": "Estado de cuenta exportado (mock)",
+    "emptyTitle": "Sin transacciones",
+    "emptyDesc": "Ajusta los filtros para ver más resultados.",
+    "columns": {
+      "description": "Descripción",
+      "category": "Categoría",
+      "method": "Método",
+      "date": "Fecha",
+      "status": "Estado",
+      "amount": "Monto"
+    },
+    "categories": {
+      "income": "Ingreso",
+      "transfer": "Transferencia",
+      "food": "Alimentación",
+      "shopping": "Compras",
+      "transport": "Transporte",
+      "housing": "Vivienda",
+      "health": "Salud",
+      "leisure": "Ocio",
+      "investment": "Inversión",
+      "crypto": "Cripto",
+      "bills": "Servicios"
+    },
+    "methods": {
+      "pix": "Instantáneo",
+      "ted": "Transferencia",
+      "boleto": "Boleta",
+      "card": "Tarjeta",
+      "crypto": "Cripto"
+    },
+    "statuses": {
+      "completed": "Completada",
+      "pending": "Pendiente",
+      "failed": "Fallida"
+    },
+    "filters": {
+      "allPeriods": "Todo el periodo",
+      "last7": "Últimos 7 días",
+      "last30": "Últimos 30 días",
+      "last90": "Últimos 90 días",
+      "allAccounts": "Todas las cuentas",
+      "allCategories": "Todas las categorías",
+      "allMethods": "Todos los métodos",
+      "allStatuses": "Todos los estados",
+      "clear": "Limpiar"
+    },
+    "detail": {
+      "title": "Detalle de la transacción",
+      "counterparty": "Contraparte",
+      "account": "Cuenta",
+      "id": "ID",
+      "amount": "Monto"
+    }
+  },
+  "transfer": {
+    "title": "Transferir y Pagar",
+    "subtitle": "Envía transferencias instantáneas, paga boletas o mueve cripto.",
+    "steps": {
+      "type": "Tipo",
+      "destination": "Destino",
+      "amount": "Monto",
+      "review": "Revisión"
+    },
+    "types": {
+      "pix": "Instantáneo",
+      "ted": "Transferencia",
+      "boleto": "Boleta",
+      "crypto": "Cripto"
+    },
+    "destination": {
+      "manual": "O ingresa manualmente",
+      "keyPlaceholder": "Clave, número de cuenta o código de boleta",
+      "walletPlaceholder": "Dirección de la billetera"
+    },
+    "amount": {
+      "from": "Desde qué cuenta",
+      "value": "Monto",
+      "description": "Descripción (opcional)",
+      "descriptionPlaceholder": "Ej.: alquiler, regalo...",
+      "insufficient": "Saldo insuficiente en esta cuenta."
+    },
+    "review": {
+      "type": "Tipo",
+      "to": "Para",
+      "from": "Desde",
+      "amount": "Monto",
+      "description": "Descripción",
+      "password": "Contraseña de transacción",
+      "passwordHint": "Usa cualquier valor para confirmar (mock).",
+      "passwordRequired": "Ingresa la contraseña para confirmar.",
+      "confirm": "Confirmar transferencia",
+      "success": "¡Transferencia realizada con éxito!",
+      "failed": "No se pudo completar la transferencia."
+    },
+    "receipt": {
+      "title": "Comprobante",
+      "subtitle": "Tu transferencia se completó.",
+      "amount": "Monto",
+      "to": "Para",
+      "method": "Método",
+      "date": "Fecha",
+      "id": "Referencia",
+      "new": "Nueva transferencia"
+    }
+  },
+  "invest": {
+    "title": "Inversiones y Cripto",
+    "subtitle": "Sigue tu cartera y el mercado en tiempo real.",
+    "buy": "Comprar",
+    "sell": "Vender",
+    "price": "Precio",
+    "available": "Disponible",
+    "buyTitle": "Comprar {{symbol}}",
+    "sellTitle": "Vender {{symbol}}",
+    "buyAmount": "Cuánto deseas invertir",
+    "sellQty": "Cantidad a vender",
+    "bought": "¡Compra de {{symbol}} realizada!",
+    "sold": "¡Venta de {{symbol}} realizada!",
+    "invalidAmount": "Ingresa un monto válido.",
+    "invalidQty": "Cantidad inválida.",
+    "kpis": {
+      "value": "Valor de la cartera",
+      "invested": "Total invertido",
+      "pnl": "Resultado"
+    },
+    "tabs": {
+      "portfolio": "Cartera",
+      "market": "Mercado"
+    },
+    "portfolio": {
+      "allocation": "Asignación",
+      "total": "Total"
+    },
+    "holdings": {
+      "asset": "Activo",
+      "qty": "Cant.",
+      "price": "Precio",
+      "value": "Valor",
+      "pnl": "Resultado"
+    },
+    "market": {
+      "asset": "Activo",
+      "price": "Precio",
+      "change": "24h",
+      "cap": "Cap. de mercado",
+      "last24h": "Últimas 24h",
+      "action": "Acción"
+    }
+  },
+  "settings": {
+    "title": "Ajustes",
+    "subtitle": "Gestiona tu perfil, seguridad y límites.",
+    "saved": "Preferencias guardadas",
+    "tabs": {
+      "profile": "Perfil",
+      "security": "Seguridad",
+      "notifications": "Notificaciones",
+      "limits": "Límites"
+    },
+    "profile": {
+      "name": "Nombre",
+      "email": "Correo",
+      "document": "Identificación fiscal",
+      "changePhoto": "Cambiar foto",
+      "save": "Guardar cambios",
+      "saved": "Perfil actualizado"
+    },
+    "security": {
+      "twoFA": "Autenticación en dos pasos",
+      "twoFADesc": "Protege tu cuenta con un código adicional.",
+      "current": "Contraseña actual",
+      "new": "Nueva contraseña",
+      "update": "Actualizar contraseña",
+      "passwordUpdated": "Contraseña actualizada"
+    },
+    "notifications": {
+      "email": "Notificaciones por correo",
+      "emailDesc": "Resúmenes y alertas en tu correo.",
+      "push": "Notificaciones push",
+      "pushDesc": "Alertas en tiempo real en la app.",
+      "transactions": "Alertas de transacciones",
+      "transactionsDesc": "Avisos en cada movimiento de la cuenta.",
+      "marketing": "Novedades y ofertas",
+      "marketingDesc": "Recibe promociones y novedades del banco."
+    },
+    "limits": {
+      "pixDay": "Límite de transferencia instantánea por día",
+      "cardDay": "Límite de tarjeta por día",
+      "withdrawDay": "Límite de retiro por día"
+    }
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "desc": "La página que buscas no existe o fue movida.",
+    "home": "Volver al inicio",
+    "dashboard": "Ir a mi cuenta"
+  },
+  "cookie": {
+    "title": "Usamos cookies",
+    "desc": "Usamos cookies para mejorar tu experiencia y analizar el tráfico.",
+    "policy": "Política de Privacidad",
+    "accept": "Aceptar",
+    "decline": "Rechazar"
+  }
+}

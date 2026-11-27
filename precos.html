@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Planos — Fintech</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/fin.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let faqOpen = 'q1';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const PLANS = [
+        { key: 'free', features: ['f1', 'f2', 'f3'], popular: false },
+        { key: 'plus', features: ['f1', 'f2', 'f3', 'f4', 'f5'], popular: true },
+        { key: 'black', features: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7'], popular: false },
+      ];
+      const FAQS = ['q1', 'q2', 'q3', 'q4'];
+
+      const planCards = PLANS.map((p) => {
+        const feats = p.features.map((f) =>
+          '<li class="flex items-center gap-2 text-body">' + icon('check-circle', { size: 16, className: 'text-success-500' }) + t('pricing.plans.' + p.key + '.' + f) + '</li>'
+        ).join('');
+        return '<div class="relative rounded-2xl border p-7 ' + (p.popular ? 'border-brand-500 shadow-theme-lg' : 'border-themed surface-card') + '">' +
+          (p.popular ? '<span class="absolute -top-3 left-7 rounded-full bg-brand-500 px-3 py-0.5 text-xs font-medium text-white">' + t('pricing.popular') + '</span>' : '') +
+          '<h3 class="text-lg font-bold text-heading">' + t('pricing.plans.' + p.key + '.name') + '</h3><p class="mt-1 text-sm text-muted">' + t('pricing.plans.' + p.key + '.tagline') + '</p>' +
+          '<p class="mt-5 text-4xl font-bold text-heading">' + t('pricing.plans.' + p.key + '.price') + '</p><p class="mt-1 text-sm text-muted">' + t('pricing.plans.' + p.key + '.period') + '</p>' +
+          '<ul class="mt-6 space-y-3 text-sm">' + feats + '</ul>' +
+          '<a href="registro.html" class="mt-7 flex h-11 items-center justify-center rounded-lg text-sm font-medium transition ' + (p.popular ? 'bg-brand-500 text-white hover:bg-brand-600' : 'border border-themed text-body hover:bg-gray-50 dark:hover:bg-gray-800') + '">' + t('pricing.choose') + '</a></div>';
+      }).join('');
+
+      const faqCards = FAQS.map((q) => {
+        const isOpen = faqOpen === q;
+        return '<div class="surface-card overflow-hidden rounded-xl border"><button type="button" data-faq="' + q + '" class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"><span class="text-sm font-medium text-heading">' + t('pricing.faq.' + q + '.q') + '</span>' + icon('chevron-down', { size: 18, className: 'text-muted transition ' + (isOpen ? 'rotate-180' : '') }) + '</button>' +
+          (isOpen ? '<p class="border-t border-themed px-5 py-4 text-sm text-muted">' + t('pricing.faq.' + q + '.a') + '</p>' : '') + '</div>';
+      }).join('');
+
+      document.getElementById('tx-main').innerHTML =
+        '<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">' +
+        '<div class="mx-auto max-w-2xl text-center"><h1 class="text-title-md font-bold text-heading">' + t('pricing.title') + '</h1><p class="mt-4 text-muted">' + t('pricing.subtitle') + '</p></div>' +
+        '<div class="mt-14 grid gap-6 lg:grid-cols-3">' + planCards + '</div>' +
+        '<div class="mx-auto mt-20 max-w-3xl"><h2 class="text-center text-title-sm font-bold text-heading">' + t('pricing.faqTitle') + '</h2><div class="mt-8 space-y-3">' + faqCards + '</div></div>' +
+        '</section>';
+
+      document.querySelectorAll('[data-faq]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const q = b.getAttribute('data-faq');
+          faqOpen = faqOpen === q ? null : q;
+          window.renderPage();
+        })
+      );
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

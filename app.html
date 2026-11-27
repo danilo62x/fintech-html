@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Início — Fintech</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/fin.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let charts = [];
+    let period = 'month';
+
+    const QUICK_ACTIONS = [
+      { href: 'app-transferir.html', icon: 'send', key: 'transfer' },
+      { href: 'app-transacoes.html', icon: 'file-invoice', key: 'pay' },
+      { href: 'app-contas.html', icon: 'plus-circle', key: 'deposit' },
+      { href: 'app-investimentos.html', icon: 'trending-up', key: 'invest' },
+    ];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const st = Bank.get();
+      const inv = Invest.get();
+      const user = Auth.getUser();
+      const total = Query.totalBalance(st.accounts, inv.holdings);
+      const flow = Query.monthFlow(st.transactions);
+      const spending = Query.spendingByCategory(st.transactions);
+      const cryptoVal = Query.portfolioValue(inv.holdings);
+      const recent = Query.sortByDateDesc(st.transactions).slice(0, 6);
+      const movers = inv.market.slice(0, 4);
+      const series = Data.NET_WORTH[period];
+      const changePercent = series.length > 1 ? ((series[series.length - 1].value - series[0].value) / series[0].value) * 100 : 0;
+
+      const kpis =
+        '<div class="grid gap-4 sm:grid-cols-2">' +
+        UI.kpiCard({ title: t('dashboard.kpis.income'), value: UI.fmt(flow.income), icon: 'arrow-down-left', accent: 'success', trend: 'up', trendValue: '8.2%' }) +
+        UI.kpiCard({ title: t('dashboard.kpis.expense'), value: UI.fmt(flow.expense), icon: 'arrow-up-right', accent: 'error', trend: 'down', trendValue: '3.1%' }) +
+        '</div>';
+
+      const quickActions = QUICK_ACTIONS.map((a) =>
+        '<a href="' + a.href + '" class="flex flex-col items-center gap-2 rounded-xl border border-themed p-4 text-center transition hover:border-brand-300 hover:bg-brand-50/40 dark:hover:bg-brand-500/5"><span class="flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon(a.icon, { size: 20 }) + '</span><span class="text-xs font-medium text-body">' + t('dashboard.actions.' + a.key) + '</span></a>'
+      ).join('');
+
+      const accountCards = st.accounts.slice(0, 3).map((a) =>
+        UI.accountCard(a, a.type === 'crypto' ? cryptoVal : undefined)
+      ).join('');
+
+      const periodBtns = ['week', 'month', 'year'].map((p) =>
+        '<button type="button" data-period="' + p + '" class="rounded-md px-3 py-1 text-xs font-medium transition ' + (period === p ? 'bg-brand-500 text-white' : 'text-muted hover:text-body') + '">' + t('dashboard.periods.' + p) + '</button>'
+      ).join('');
+
+      const recentRows = recent.map((tx) => UI.transactionRow(tx, { showStatus: true })).join('');
+      const moverRows = movers.map((a) => UI.assetRow(a)).join('');
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('dashboard.title'), subtitle: t('dashboard.welcome', { name: (user && user.name && user.name.split(' ')[0]) || '' }) }) +
+        '<div class="grid gap-6 lg:grid-cols-[1.2fr_1fr]">' +
+        '<div class="space-y-6">' + UI.balanceCard(total, changePercent) + kpis + '</div>' +
+        '<div class="surface-card rounded-2xl border p-5 shadow-theme-sm"><h3 class="text-sm font-semibold text-heading">' + t('dashboard.quickActions') + '</h3><div class="mt-4 grid grid-cols-2 gap-3">' + quickActions + '</div>' +
+        '<h3 class="mt-6 text-sm font-semibold text-heading">' + t('dashboard.accounts') + '</h3><div class="mt-3 space-y-2">' + accountCards + '</div></div>' +
+        '</div>' +
+        '<div class="mt-6 grid gap-6 lg:grid-cols-[1.5fr_1fr]">' +
+        '<div class="surface-card rounded-2xl border p-5 shadow-theme-sm"><div class="flex items-center justify-between"><div><h3 class="text-sm font-semibold text-heading">' + t('dashboard.netWorth') + '</h3><p class="text-xs text-muted">' + UI.fmt(total) + '</p></div><div class="flex rounded-lg border border-themed p-0.5">' + periodBtns + '</div></div><div class="mt-4" id="chart-networth"></div></div>' +
+        '<div class="surface-card rounded-2xl border p-5 shadow-theme-sm"><h3 class="text-sm font-semibold text-heading">' + t('dashboard.spending') + '</h3>' + (spending.length === 0 ? '<p class="py-12 text-center text-sm text-muted">' + t('common.noResults') + '</p>' : '<div class="mt-2" id="chart-spending"></div>') + '</div>' +
+        '</div>' +
+        '<div class="mt-6 grid gap-6 lg:grid-cols-2">' +
+        '<div class="surface-card rounded-2xl border p-5 shadow-theme-sm"><div class="flex items-center justify-between"><h3 class="text-sm font-semibold text-heading">' + t('dashboard.recent') + '</h3><a href="app-transacoes.html" class="text-xs font-medium text-brand-600 hover:text-brand-700">' + t('common.viewAll') + '</a></div><div class="mt-3 space-y-1">' + recentRows + '</div></div>' +
+        '<div class="surface-card rounded-2xl border p-5 shadow-theme-sm"><div class="flex items-center justify-between"><h3 class="text-sm font-semibold text-heading">' + t('dashboard.market') + '</h3><a href="app-investimentos.html" class="text-xs font-medium text-brand-600 hover:text-brand-700">' + t('common.viewAll') + '</a></div><div class="mt-3 space-y-1">' + moverRows + '</div></div>' +
+        '</div>';
+
+      document.querySelectorAll('[data-period]').forEach((b) =>
+        b.addEventListener('click', () => { period = b.getAttribute('data-period'); window.renderPage(); })
+      );
+
+      renderCharts();
+      UI.renderSparklines();
+    };
+
+    function renderCharts() {
+      if (typeof ApexCharts === 'undefined') return;
+      charts.forEach((c) => c.destroy());
+      charts = [];
+      const t = UI.t, lang = UI.lang();
+      const th = UI.chartTheme();
+      const st = Bank.get();
+      const spending = Query.spendingByCategory(st.transactions);
+      const series = Data.NET_WORTH[period];
+
+      const nwEl = document.getElementById('chart-networth');
+      if (nwEl) {
+        const c = new ApexCharts(nwEl, Object.assign({}, th.common, {
+          chart: Object.assign({}, th.common.chart, { type: 'area', height: 280 }),
+          series: [{ name: t('dashboard.netWorth'), data: series.map((p) => p.value) }],
+          xaxis: { categories: series.map((p) => p.date), type: 'datetime', labels: { format: period === 'year' ? 'MMM' : 'dd/MM' } },
+          yaxis: { labels: { formatter: (v) => UI.fmtCompact(v) } },
+          stroke: { curve: 'smooth', width: 2 },
+          fill: { type: 'gradient', gradient: { opacityFrom: 0.4, opacityTo: 0.05 } },
+          colors: ['#465fff'],
+          tooltip: Object.assign({}, th.common.tooltip, { y: { formatter: (v) => UI.fmt(v) } }),
+        }));
+        c.render();
+        charts.push(c);
+      }
+
+      const spEl = document.getElementById('chart-spending');
+      if (spEl && spending.length) {
+        const c = new ApexCharts(spEl, Object.assign({}, th.common, {
+          chart: Object.assign({}, th.common.chart, { type: 'donut', height: 280 }),
+          series: spending.map((s) => s.amount),
+          labels: spending.map((s) => t('tx.categories.' + s.category)),
+          colors: Data.CAT_COLORS,
+          legend: { position: 'bottom' },
+          stroke: { width: 0 },
+          plotOptions: { pie: { donut: { size: '68%' } } },
+          tooltip: Object.assign({}, th.common.tooltip, { y: { formatter: (v) => UI.fmt(v) } }),
+        }));
+        c.render();
+        charts.push(c);
+      }
+    }
+
+    window.onThemeChange = function () { renderCharts(); UI.renderSparklines(); };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>
